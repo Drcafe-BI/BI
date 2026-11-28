@@ -19490,7 +19490,9 @@ async function renderAlertDevice(){
 
   if(SGM_EMBED){
     title.textContent = "Phone alerts are turned on in the SGM app";
-    sub.textContent = "Open drcafe-bi.github.io/SGM on your phone (or the installed SGM app), sign in with your Sales password and tap Turn on alerts. Checks and reminders work from here.";
+    var appUrl = "https://drcafe-bi.com/sgm/";
+    sub.innerHTML = "Open <b>drcafe-bi.com/sgm</b> on your phone (or the installed SGM app), sign in with your Sales password and tap <b>Turn on alerts</b>. Checks and reminders work from here. " +
+      '<a class="btn small" style="margin-left:6px" href="' + appUrl + '" target="_blank" rel="noopener">Open SGM app ↗</a>';
     dev.classList.add("off");
     return;
   }
@@ -19638,7 +19640,7 @@ function alPromptShow(mode, count){
     } else if(mode === "blocked"){
       title.textContent = "Notifications are blocked for SGM";
       text.textContent = "This phone is set to block SGM notifications, so you will miss cost alerts and missing-entry reminders.";
-      steps.innerHTML = '<ol class="al-steps"><li>Open the browser or phone <b>Settings → Notifications</b> (or tap the 🔒 next to the web address → <b>Permissions</b>)</li><li>Set <b>drcafe-bi.github.io</b> to <b>Allow</b></li><li>Sign in again</li></ol>';
+      steps.innerHTML = '<ol class="al-steps"><li>Open the browser or phone <b>Settings → Notifications</b> (or tap the 🔒 next to the web address → <b>Permissions</b>)</li><li>Set <b>' + escapeHtml(location.hostname) + '</b> to <b>Allow</b></li><li>Sign in again</li></ol>';
       go.style.display = "none"; later.textContent = "Continue";
     } else {
       title.textContent = "Turn on SGM alerts";

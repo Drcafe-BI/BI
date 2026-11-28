@@ -19488,6 +19488,12 @@ async function renderAlertDevice(){
   var dev = q("alDevice");
   dev.className = "al-device";
 
+  if(SGM_EMBED){
+    title.textContent = "Phone alerts are turned on in the SGM app";
+    sub.textContent = "Open drcafe-bi.github.io/SGM on your phone (or the installed SGM app), sign in with your Sales password and tap Turn on alerts. Checks and reminders work from here.";
+    dev.classList.add("off");
+    return;
+  }
   if(location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1"){
     title.textContent = "Phone alerts need the online version";
     sub.textContent = "Open SGM from its website link (https://…) to turn on alerts. They cannot work from a file on this computer.";

@@ -1,1 +1,1 @@
-!function(){window.__MM_ORIGIN=location.origin;window.__MM_URL=new URL((window.MENU_MIX_APP_URL||"menu-mix/")+"?v=20261129e",location.href).href}();
+!function(){window.__MM_ORIGIN=location.origin;window.__MM_URL=new URL((window.MENU_MIX_APP_URL||"menu-mix/")+"?v=20261129f",location.href).href}();

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1220">
 <title>SGM Operations Control</title>
-<link rel="manifest" href="manifest.webmanifest?v=20261129b">
+<link rel="manifest" href="manifest.webmanifest?v=20261129c">
 <link rel="icon" type="image/png" href="assets/img/icon-192.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20,11 +20,12 @@
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js" integrity="sha384-fCAW/rDWORTbQXSiB7mOg0QtQ5c+r0f544y6XoKjuVva0nMBlCpNUjiFeG5iMdS3" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js" integrity="sha384-dGnL7r9uccC9TdSdE05clTJ6esxMU42XBQ1/BWLzKQOBi7qR1aCMRIi0LzUmexIg" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="assets/css/base.css?v=20261129b">
-<link rel="stylesheet" href="assets/css/theme.css?v=20261129b" id="sgm-theme-refresh">
-<link rel="stylesheet" href="assets/css/layout.css?v=20261129b" id="sgm-layout-polish">
-<script src="assets/js/theme-init.js?v=20261129b"></script>
-<link rel="stylesheet" href="assets/css/effects.css?v=20261129b" id="sgmTheme3d">
+<link rel="stylesheet" href="assets/css/base.css?v=20261129c">
+<link rel="stylesheet" href="assets/css/theme.css?v=20261129c" id="sgm-theme-refresh">
+<link rel="stylesheet" href="assets/css/layout.css?v=20261129c" id="sgm-layout-polish">
+<script src="assets/js/theme-init.js?v=20261129c"></script>
+<link rel="stylesheet" href="assets/css/effects.css?v=20261129c" id="sgmTheme3d">
+<script src="assets/js/form-fields.js?v=20261129c"></script>
 </head>
 <body>
 <div class="login-screen" id="loginScreen">
@@ -340,7 +341,7 @@ Copy
 </div>
 <div class="report-top filter-bar">
 <div class="field pp-mode">
-<label>Compare by</label>
+<span class="field-label">Compare by</span>
 <div class="tx-view-toggle" id="monthModeToggle">
 <button type="button" data-mode="months" class="active">Months</button>
 <button type="button" data-mode="custom">Custom ranges</button>
@@ -872,7 +873,7 @@ Send to WhatsApp
 <div class="modal-body" style="grid-template-columns:1fr">
 <div class="field wide"><label for="importFile">Choose Excel (.xlsx, .xls) or CSV file</label><input id="importFile" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></div>
 <div class="field wide">
-<label>Merge mode</label>
+<span class="field-label">Merge mode</span>
 <div class="tabs-line" id="importMode">
 <button type="button" data-mode="merge" class="active">Merge (update existing, add new)</button>
 <button type="button" data-mode="replace">Replace (stores not in file become Inactive)</button>
@@ -880,7 +881,7 @@ Send to WhatsApp
 </div>
 </div>
 <div class="field wide" id="importPreviewWrap" style="display:none">
-<label>Preview</label>
+<span class="field-label">Preview</span>
 <div class="import-stats" id="importStats"></div>
 <div class="preview-table" id="importPreview"></div>
 </div>
@@ -942,7 +943,7 @@ Send to WhatsApp
 <small>Tick as many stores as needed. Admin role ignores this.</small>
 </div>
 <div class="field wide" id="umAccessWrap">
-<label>Module access</label>
+<span class="field-label">Module access</span>
 <div class="acc-box">
 <label class="acc-all"><input type="checkbox" id="umModAll"> All modules of this role</label>
 <div class="acc-grid" id="umModList"></div>
@@ -966,32 +967,32 @@ Send to WhatsApp
 </div>
 </div>
 </div>
-<script src="assets/js/config.js?v=20261129b"></script>
-<script src="assets/js/stores-default.js?v=20261129b"></script>
-<script src="assets/js/auth-sales.js?v=20261129b"></script>
-<script src="assets/js/api.js?v=20261129b"></script>
-<script src="assets/js/state.js?v=20261129b"></script>
-<script src="assets/js/auth.js?v=20261129b"></script>
-<script src="assets/js/daily-entry.js?v=20261129b"></script>
-<script src="assets/js/pnl-engine.js?v=20261129b"></script>
-<script src="assets/js/drafts.js?v=20261129b"></script>
-<script src="assets/js/aggregates.js?v=20261129b"></script>
-<script src="assets/js/dashboard.js?v=20261129b"></script>
-<script src="assets/js/action-plan.js?v=20261129b"></script>
-<script src="assets/js/pnl-view.js?v=20261129b"></script>
-<script src="assets/js/period-pickers.js?v=20261129b"></script>
-<script src="assets/js/daily-report.js?v=20261129b"></script>
-<script src="assets/js/exports.js?v=20261129b"></script>
-<script src="assets/js/stores.js?v=20261129b"></script>
-<script src="assets/js/users.js?v=20261129b"></script>
-<script src="assets/js/filters.js?v=20261129b"></script>
-<script src="assets/js/theme.js?v=20261129b"></script>
-<script src="assets/js/events.js?v=20261129b"></script>
-<script src="assets/js/alerts.js?v=20261129b"></script>
-<script src="assets/js/quality-scorecard.js?v=20261129b"></script>
-<script src="assets/js/alert-history.js?v=20261129b"></script>
-<script src="assets/js/navigation.js?v=20261129b"></script>
-<script src="assets/js/main.js?v=20261129b"></script>
-<script src="assets/js/currency.js?v=20261129b"></script>
+<script src="assets/js/config.js?v=20261129c"></script>
+<script src="assets/js/stores-default.js?v=20261129c"></script>
+<script src="assets/js/auth-sales.js?v=20261129c"></script>
+<script src="assets/js/api.js?v=20261129c"></script>
+<script src="assets/js/state.js?v=20261129c"></script>
+<script src="assets/js/auth.js?v=20261129c"></script>
+<script src="assets/js/daily-entry.js?v=20261129c"></script>
+<script src="assets/js/pnl-engine.js?v=20261129c"></script>
+<script src="assets/js/drafts.js?v=20261129c"></script>
+<script src="assets/js/aggregates.js?v=20261129c"></script>
+<script src="assets/js/dashboard.js?v=20261129c"></script>
+<script src="assets/js/action-plan.js?v=20261129c"></script>
+<script src="assets/js/pnl-view.js?v=20261129c"></script>
+<script src="assets/js/period-pickers.js?v=20261129c"></script>
+<script src="assets/js/daily-report.js?v=20261129c"></script>
+<script src="assets/js/exports.js?v=20261129c"></script>
+<script src="assets/js/stores.js?v=20261129c"></script>
+<script src="assets/js/users.js?v=20261129c"></script>
+<script src="assets/js/filters.js?v=20261129c"></script>
+<script src="assets/js/theme.js?v=20261129c"></script>
+<script src="assets/js/events.js?v=20261129c"></script>
+<script src="assets/js/alerts.js?v=20261129c"></script>
+<script src="assets/js/quality-scorecard.js?v=20261129c"></script>
+<script src="assets/js/alert-history.js?v=20261129c"></script>
+<script src="assets/js/navigation.js?v=20261129c"></script>
+<script src="assets/js/main.js?v=20261129c"></script>
+<script src="assets/js/currency.js?v=20261129c"></script>
 </body>
 </html>

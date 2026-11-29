@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ViewX | Menu Mix Intelligence</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" integrity="sha384-NrKB+u6Ts6AtkIhwPixiKTzgSKNblyhlk0Sohlgar9UHUBzai/sgnNNWWd291xqt" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js" integrity="sha384-y49Zu59jZHJL/PLKgZPv3k2WI9c0Yp3pWB76V8OBVCb0QBKS8l4Ff3YslzHVX76Y" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="assets/css/base.css?v=20261129d"><script src="assets/js/form-fields.js?v=20261129d"></script>
+</head><body><div class="app">
+<header class="topnav" id="topnav">
+<div class="brand"><div class="logo">V</div><div><h2>ViewX</h2><small>BUSINESS INTELLIGENCE</small></div></div>
+<nav>
+<button class="navitem active" data-view="upload"><span>↥</span>Upload Data</button>
+<button class="navitem" data-view="overview"><span>▦</span>Dashboard</button>
+<button class="navitem" data-view="products"><span>▤</span>Product Performance</button>
+<button class="navitem" data-view="stores"><span>⌖</span>Store Performance</button>
+<button class="navitem" data-view="menumix"><span>◫</span>Menu Mix</button>
+<button class="navitem" data-view="sizes"><span>％</span>Size Mix %</button>
+<button class="navitem" data-view="compare"><span>⇄</span>Comparison</button>
+</nav>
+<div class="userbox hidden" id="userBox">
+<div class="who"><b id="userName"></b><small id="userRole"></small></div>
+<button type="button" class="btn sm secondary hidden" id="delMonthBtn" title="Delete one month of Menu Mix sales from the database (admins only)">🗑 Delete month</button>
+<button type="button" class="btn sm secondary" id="pwChangeBtn">Change password</button>
+<button type="button" class="btn sm secondary" id="signOutBtn">Sign out</button>
+</div>
+</header>
+<main class="main">
+<header class="topbar">
+<div class="topbar-left">
+<div>
+<div class="eyebrow">Operations intelligence</div>
+<h1 id="pageTitle">Data Ingestion</h1>
+<div class="subtitle" id="pageSubtitle">Upload your Menu Mix file to build the dashboard. Category and store mappings are built in.</div>
+</div>
+</div>
+</header>
+<div class="view-actions hidden" id="topActions" data-html2canvas-ignore="true">
+<button class="btn sm primary" id="topCmp" title="Compare two months for this module in a full-screen window">⇄ Compare 2 months</button>
+<button class="btn sm secondary" id="topPdf" title="Download this view as a PDF">⭳ Export PDF</button>
+<button class="btn sm secondary" id="exportBtn" title="Download the filtered sales rows as a CSV file (opens in Excel)" disabled>⭳ Export Excel (CSV)</button>
+</div>
+<section id="view-upload" class="view active" data-title="Upload Data">
+<section class="upload-grid" id="uploadArea">
+<div class="upload-card">
+<div class="upload-head"><div class="upload-icon">↥</div><div><h3>Menu Mix File</h3><p>Sales, quantity, store and item</p></div></div>
+<div class="dropzone"><input id="menuFile" type="file" accept=".xlsx,.xls,.csv"><div class="filename" id="menuName">No file selected</div></div>
+<div class="joinnote">Main data. Must include INVD_ITEM, INVD_STR_ID, QTY and AMOUNT.</div>
+</div>
+<div class="upload-card">
+<div class="upload-head"><div class="upload-icon">▦</div><div><h3>Category Mapping 🔒</h3><p>Built in — password needed to change it</p></div></div>
+<div class="dropzone"><div class="filename" id="categoryName" style="margin:0 0 8px">Checking…</div><input id="categoryFile" type="file" accept=".xlsx,.xls,.csv"></div>
+<div class="joinnote">Joined on INVD_ITEM to add Size, Category and Sub Category. Choose a file here only when the mapping changes.</div>
+</div>
+<div class="upload-card">
+<div class="upload-head"><div class="upload-icon">♙</div><div><h3>Store Allocation 🔒</h3><p>Built in — password needed to change it</p></div></div>
+<div class="dropzone"><div class="filename" id="allocationName" style="margin:0 0 8px">Checking…</div><input id="allocationFile" type="file" accept=".xlsx,.xls,.csv"></div>
+<div class="joinnote">Joined on INVD_STR_ID to add the Area Manager. Choose a file here only when the allocation changes.</div>
+</div>
+</section>
+<div class="toolbar" id="uploadToolbar">
+<button class="btn primary" id="buildBtn" disabled>Build Dashboard →</button>
+<button class="btn secondary" id="resetBtn">Reset Sales Data</button>
+<div class="message" id="message">Upload the Menu Mix file to begin.</div>
+</div>
+<div class="toolbar">
+<button class="btn secondary" id="bakeBtn" disabled>Save mappings into dashboard file ⭳</button>
+<button class="btn secondary" id="revertBtn" disabled>Revert to built-in mappings</button>
+<div class="message" id="refNote"></div>
+</div>
+<div class="upload-card src-settings" id="srcSettings">
+<div class="upload-head"><div class="upload-icon">☁</div><div><h3>Menu Mix source for the downloaded file</h3><p>The downloaded dashboard loads Menu Mix from this Supabase file by itself</p></div></div>
+<div class="filter"><label>Supabase file link</label><input type="text" id="srcUrl" spellcheck="false" autocomplete="off"></div>
+<div class="joinnote" id="srcHint">Paste the file's public URL or its Supabase dashboard link. Leave empty to upload Menu Mix by hand in the downloaded file. Saved with "Save mappings into dashboard file".</div>
+</div>
+</section>
+<section id="dashboard" class="hidden">
+<div id="globalFiltersBar">
+<div class="filters" style="--cols:5">
+<div class="filters-head">
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="filters-title" id="gfTitle">Filters</div><span class="load-hint hidden" id="fLoadHint"></span></div>
+<div class="head-right">
+<div class="actions-slot"></div>
+<div class="metric-toggle" title="Show figures by sales value or by quantity">
+<button type="button" id="btnMetricSales" class="active" onclick="switchMetric('sales')">Sales</button>
+<button type="button" id="btnMetricQty" onclick="switchMetric('qty')">Qty</button>
+</div>
+</div>
+</div>
+<div class="filter"><label>Area Manager</label><div class="ms-container" id="ms-fAM"></div></div>
+<div class="filter"><label>Store</label><div class="ms-container" id="ms-fStore"></div></div>
+<div class="filter"><label>Category</label><div class="ms-container" id="ms-fCategory"></div></div>
+<div class="filter"><label>Sub Category</label><div class="ms-container" id="ms-fSub"></div></div>
+<div class="filter"><label>Size</label><div class="ms-container" id="ms-fSize"></div></div>
+<div class="filter"><label>Product / Long Name</label><div class="ms-container" id="ms-fProduct"></div></div>
+<div class="filter"><label>Year</label><div class="ms-container" id="ms-fYear"></div></div>
+<div class="filter"><label>Month</label><div class="ms-container" id="ms-fMonth"></div></div>
+<div class="filter"><label>From (day)</label><input id="fFrom" type="number" min="1" max="31" step="1" placeholder="1"></div>
+<div class="filter"><label>To (day)</label><input id="fTo" type="number" min="1" max="31" step="1" placeholder="31"></div>
+</div>
+</div>
+<section class="view" id="view-overview">
+<div class="kpis">
+<div class="kpi"><div class="label" id="kpi1Label">Sales / Amount</div><div class="value" id="kSales">—</div><div class="hint" id="kpi1Hint">Sum of AMOUNT</div></div>
+<div class="kpi"><div class="label" id="kpi2Label">Units Sold</div><div class="value" id="kQty">—</div><div class="hint" id="kpi2Hint">Sum of QTY</div></div>
+<div class="kpi"><div class="label">Active Stores</div><div class="value" id="kStores">—</div><div class="hint">Unique stores in selection</div></div>
+<div class="kpi"><div class="label">Unique Products</div><div class="value" id="kProducts">—</div><div class="hint">Unique item codes in selection</div></div>
+</div>
+<div class="dash-grid">
+<div class="panel chart-with-table">
+<div class="chart-col">
+<div class="panel-head"><h3 id="catAmountTitle">Category Sales Comparison (Amount)</h3><span id="catAmountSpan">Sales Value</span></div>
+<div class="chartbox"><canvas id="catAmountChart"></canvas></div>
+</div>
+<div class="table-col">
+<div class="table-wrap">
+<table><thead><tr><th data-sort="catAmount" class="sortable">Category <span class="sort-icon"></span></th><th class="num sortable" data-sort="catAmount" id="catAmountColHdr">Sales <span class="sort-icon"></span></th><th class="num sortable" data-sort="catAmount">Share % <span class="sort-icon"></span></th></tr></thead><tbody id="catAmountRows"></tbody></table>
+</div>
+</div>
+</div>
+<div class="panel chart-with-table">
+<div class="chart-col">
+<div class="panel-head"><h3 id="amContTitle">Area Manager Contribution</h3><span id="amContSpan">Sales Value</span></div>
+<div class="chartbox"><canvas id="amContChart"></canvas></div>
+</div>
+<div class="table-col">
+<div class="table-wrap">
+<table><thead><tr><th data-sort="amCont" class="sortable">Area Manager <span class="sort-icon"></span></th><th class="num sortable" data-sort="amCont" id="amContColHdr">Sales <span class="sort-icon"></span></th><th class="num sortable" data-sort="amCont">Share % <span class="sort-icon"></span></th></tr></thead><tbody id="amContRows"></tbody></table>
+</div>
+</div>
+</div>
+<div class="panel chart-with-table">
+<div class="chart-col">
+<div class="panel-head"><h3 id="storeContTitle">Store Contribution</h3><span id="storeContSpan">Sales Value</span></div>
+<div class="chartbox"><canvas id="storeContChart"></canvas></div>
+</div>
+<div class="table-col">
+<div class="table-wrap">
+<table><thead><tr><th data-sort="storeCont" class="sortable">Store <span class="sort-icon"></span></th><th class="num sortable" data-sort="storeCont" id="storeContColHdr">Sales <span class="sort-icon"></span></th><th class="num sortable" data-sort="storeCont">Share % <span class="sort-icon"></span></th></tr></thead><tbody id="storeContRows"></tbody></table>
+</div>
+</div>
+</div>
+<div class="panel">
+<div class="panel-head"><h3 id="trendTitle">Sales Trend</h3><span>By Date</span></div>
+<div class="chartbox" style="height:300px;"><canvas id="trendChart"></canvas></div>
+</div>
+</div>
+</section>
+<section class="view" id="view-products"><div class="panel"><div class="panel-head"><h3>Product Performance</h3><span>Ranked by sales</span></div><div class="chartbox"><canvas id="productChart"></canvas></div></div><div class="table-panel"><div class="panel-head"><h3>Product performance detail</h3><span id="productCount"></span></div><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Item Code</th><th>Product</th><th>Size</th><th>Category</th><th class="num">Qty</th><th class="num">Sales</th><th class="num">Sales %</th></tr></thead><tbody id="productRows"></tbody></table></div></div></section>
+<section class="view" id="view-stores"><div class="panel"><div class="panel-head"><h3>Store Performance</h3><span>Ranked by sales</span></div><div class="chartbox"><canvas id="storeChart"></canvas></div></div><div class="table-panel"><div class="panel-head"><h3>Store performance detail</h3><span id="storeCount"></span></div><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Store ID</th><th>Store</th><th>Area Manager</th><th class="num">Qty</th><th class="num">Sales</th><th class="num">Sales %</th></tr></thead><tbody id="storeRows"></tbody></table></div></div></section>
+<section class="view" id="view-menumix"><div class="charts"><div class="panel"><div class="panel-head"><h3>Category sales mix</h3><span>Amount</span></div><div class="chartbox"><canvas id="mixCategoryChart"></canvas></div></div><div class="panel"><div class="panel-head"><h3>Sub-category sales mix</h3><span>Amount</span></div><div class="chartbox"><canvas id="subChart"></canvas></div></div></div><div class="table-panel"><div class="panel-head"><h3>Menu mix detail</h3><span>Product contribution</span></div><div class="table-wrap"><table><thead><tr><th>Item Code</th><th>Product</th><th>Category</th><th>Sub Category</th><th>Size</th><th class="num">Qty</th><th class="num">Qty %</th><th class="num">Sales</th><th class="num">Sales %</th></tr></thead><tbody id="mixRows"></tbody></table></div></div></section>
+<section class="view" id="view-sizes">
+<div class="filters" style="--cols:6">
+<div class="filters-head">
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="filters-title">Size Mix %</div><span class="load-hint hidden" id="sfLoadHint"></span></div>
+<div class="head-right">
+<div class="actions-slot"></div>
+<div class="metric-toggle" title="Size group">
+<button type="button" id="btnSizeHot" class="active" onclick="switchSizeGroup('hot')">Hot</button>
+<button type="button" id="btnSizeCold" onclick="switchSizeGroup('cold')">Cold</button>
+<button type="button" id="btnSizeJoeBox" onclick="switchSizeGroup('joebox')">Joe Box</button>
+</div>
+</div>
+</div>
+<div class="filter"><label>Area Manager</label><div class="ms-container" id="ms-sfAM"></div></div>
+<div class="filter"><label>Store</label><div class="ms-container" id="ms-sfStore"></div></div>
+<div class="filter"><label>Year</label><div class="ms-container" id="ms-sfYear"></div></div>
+<div class="filter"><label>Month</label><div class="ms-container" id="ms-sfMonth"></div></div>
+<div class="filter"><label>From (day)</label><input id="sfFrom" type="number" min="1" max="31" step="1" placeholder="1"></div>
+<div class="filter"><label>To (day)</label><input id="sfTo" type="number" min="1" max="31" step="1" placeholder="31"></div>
+</div>
+<div class="kpis">
+<div class="kpi"><div class="label">Active Sizes</div><div class="value" id="sizeCount">—</div><div class="hint">Distinct mapped sizes</div></div>
+<div class="kpi"><div class="label">Top size by units</div><div class="value" id="topSize">—</div><div class="hint">Highest quantity share</div></div>
+<div class="kpi"><div class="label">Top size quantity %</div><div class="value" id="topSizePct">—</div><div class="hint">Of all selected units</div></div>
+<div class="kpi"><div class="label">Unmapped size units</div><div class="value" id="unknownSize">—</div><div class="hint">Size missing in category mapping</div></div>
+</div>
+<div class="charts">
+<div class="panel"><div class="panel-head"><h3>Size mix % by quantity</h3><span>Share of units</span></div><div class="chartbox"><canvas id="sizeQtyChart"></canvas></div></div>
+<div class="panel"><div class="panel-head"><h3>Size mix % by sales</h3><span>Share of sales</span></div><div class="chartbox"><canvas id="sizeSalesChart"></canvas></div></div>
+</div>
+<div class="table-panel">
+<div class="panel-head"><h3>Size contribution table</h3><span>Filtered by Size Group</span></div>
+<div class="table-wrap">
+<table><thead><tr><th>Size</th><th class="num">Qty</th><th class="num">Qty %</th><th class="num">Sales</th><th class="num">Sales %</th><th class="num">Product count</th></tr></thead><tbody id="sizeRows"></tbody></table>
+</div>
+</div>
+<div class="table-panel">
+<div class="panel-head"><h3>Store-wise Size Breakdown</h3><span>% of each store's total qty</span></div>
+<div class="table-wrap">
+<table>
+<thead id="storeSizeThead">
+<tr id="storeSizeHeaderRow">
+<th>Store</th>
+<th class="num">Total Qty</th>
+<th class="num">Total Sales</th>
+</tr>
+</thead>
+<tbody id="storeSizeRows"></tbody>
+</table>
+</div>
+</div>
+</section>
+<section class="view" id="view-compare">
+<div class="filters" style="--cols:4">
+<div class="filters-head">
+<div>
+<div class="filters-title">Comparison settings</div>
+<div class="filters-note">Pick a From and To date for Period A and for Period B (any range, e.g. 1–15 Oct vs 1–15 Nov). An empty date means no limit on that side. Change % = (B − A) ÷ A.</div>
+</div>
+<div class="head-right">
+<div class="actions-slot"></div>
+<button class="btn sm primary" id="compareBtn">Run Comparison</button>
+</div>
+</div>
+<div class="filter period-a"><label>Period A · From date</label><input id="aFrom" type="date"></div>
+<div class="filter period-a"><label>Period A · To date</label><input id="aTo" type="date"></div>
+<div class="filter period-b"><label>Period B · From date</label><input id="bFrom" type="date"></div>
+<div class="filter period-b"><label>Period B · To date</label><input id="bTo" type="date"></div>
+<div class="filter"><label>Compare by</label><select id="compareBy"><option value="__category">Category</option><option value="__sub">Sub Category</option><option value="__size">Size</option><option value="__manager">Area Manager</option><option value="__store">Store</option><option value="__product">Product</option></select></div>
+<div class="filter"><label>Area Manager</label><div class="ms-container" id="ms-cfAM"></div></div>
+<div class="filter"><label>Store code</label><div class="ms-container" id="ms-cfStore"></div></div>
+<div class="filter"><label>Category</label><div class="ms-container" id="ms-cfCat"></div></div>
+<div class="filter"><label>Sub Category</label><div class="ms-container" id="ms-cfSub"></div></div>
+</div>
+<div class="kpis">
+<div class="kpi"><div class="label">Period A Sales</div><div class="value" id="aSales">—</div><div class="hint">Sum of AMOUNT</div></div>
+<div class="kpi"><div class="label">Period B Sales</div><div class="value" id="bSales">—</div><div class="hint">Sum of AMOUNT</div></div>
+<div class="kpi"><div class="label">Sales Change</div><div class="value" id="salesChange">—</div><div class="hint">(B − A) ÷ A</div></div>
+<div class="kpi"><div class="label">Quantity Change</div><div class="value" id="qtyChange">—</div><div class="hint">(B − A) ÷ A</div></div>
+</div>
+<div class="panel">
+<div class="panel-head"><h3>Period A vs Period B sales</h3><span>By selected dimension</span></div>
+<div class="chartbox"><canvas id="compareChart"></canvas></div>
+</div>
+<div class="table-panel">
+<div class="panel-head"><h3>Comparison detail</h3><span>Sales and quantity change</span></div>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th class="num">A Qty</th><th class="num">B Qty</th><th class="num">Qty Difference</th><th class="num">Qty Change %</th><th class="num">A Sales</th><th class="num">B Sales</th><th class="num">Sales Difference</th><th class="num">Sales Change %</th></tr></thead><tbody id="compareRows"></tbody></table></div>
+</div>
+<div class="table-panel" id="cmpSizePanel">
+<div class="panel-head"><h3>Size Mix % comparison</h3><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="cmpSizeNote">Share of units, Period A vs Period B</span><div class="metric-toggle" title="Size group"><button type="button" id="cmpSz_hot" class="active" onclick="switchCmpSizeGroup('hot')">Hot</button><button type="button" id="cmpSz_cold" onclick="switchCmpSizeGroup('cold')">Cold</button><button type="button" id="cmpSz_joebox" onclick="switchCmpSizeGroup('joebox')">Joe Box</button></div></div></div>
+<div class="chartbox"><canvas id="cmpSizeChart"></canvas></div>
+<div class="table-wrap"><table><thead><tr><th>Size</th><th class="num">A Qty</th><th class="num">A Qty %</th><th class="num">B Qty</th><th class="num">B Qty %</th><th class="num">Qty Difference</th><th class="num">Qty % change</th><th class="num">A Sales %</th><th class="num">B Sales %</th><th class="num">Sales % change</th></tr></thead><tbody id="cmpSizeRows"></tbody></table></div>
+</div>
+<div class="table-panel">
+<div class="panel-head"><h3>Store-wise Size Mix % comparison</h3><span>Period A % → Period B % of each store's qty</span></div>
+<div class="table-wrap"><table><thead id="cmpStoreSizeHead"></thead><tbody id="cmpStoreSizeRows"></tbody></table></div>
+</div>
+</section>
+</section><div class="footer">ViewX • Menu Mix Intelligence • Data is processed locally in this browser.</div></main></div>
+<div class="pw-overlay login-overlay hidden" id="loginModal">
+<form class="pw-box" id="loginForm">
+<div class="brand" style="margin-bottom:16px"><div class="logo">V</div><div><h2>ViewX</h2><small>MENU MIX INTELLIGENCE</small></div></div>
+<h3>Sign in</h3>
+<p class="note">Use your dr.CAFE email and password.</p>
+<input type="email" id="loginEmail" placeholder="Email" autocomplete="username" required style="margin-bottom:8px">
+<input type="password" id="loginPass" placeholder="Password" autocomplete="current-password" required>
+<input type="text" id="loginCode" class="hidden" placeholder="6-digit code from your authenticator app" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="margin-top:8px">
+<div class="pw-err" id="loginErr"></div>
+<button type="submit" class="btn primary" id="loginBtn" style="width:100%;margin-top:8px">Sign in</button>
+</form>
+</div>
+<div class="pw-overlay hidden" id="cpModal">
+<form class="pw-box" id="cpForm">
+<h3>Change password</h3>
+<p class="note">At least 8 characters.</p>
+<input type="password" id="cpNew" placeholder="New password" autocomplete="new-password" style="margin-bottom:8px">
+<input type="password" id="cpNew2" placeholder="New password again" autocomplete="new-password">
+<div class="pw-err" id="cpErr"></div>
+<div class="toolbar" style="justify-content:flex-end;margin:14px 0 0">
+<button type="button" class="btn secondary" id="cpCancel">Cancel</button>
+<button type="submit" class="btn primary">Save</button>
+</div>
+</form>
+</div>
+<div class="pw-overlay hidden" id="delModal">
+<form class="pw-box" id="delForm">
+<h3>🗑 Delete a month of Menu Mix data</h3>
+<p class="note">This permanently removes the month's sales from the database for everyone. It cannot be undone. Remove the same month from the Menu Mix file in storage too, or the next upload will add it back.</p>
+<select id="delMonth" style="width:100%;height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;margin-bottom:8px;font-size:13px"></select>
+<input type="text" id="delConfirm" placeholder="Type DELETE to confirm" autocomplete="off">
+<div class="pw-err" id="delErr"></div>
+<div class="toolbar" style="justify-content:flex-end;margin:14px 0 0">
+<button type="button" class="btn secondary" id="delCancel">Cancel</button>
+<button type="submit" class="btn primary" id="delGo" style="background:#c14444">Delete month</button>
+</div>
+</form>
+</div>
+<div class="pw-overlay hidden" id="pwModal">
+<form class="pw-box" id="pwForm">
+<h3>🔒 Password required</h3>
+<p class="note">Enter the password to change or save the Category and Allocation mappings.</p>
+<input type="password" id="pwInput" autocomplete="off" placeholder="Password">
+<div class="pw-err" id="pwErr"></div>
+<div class="toolbar" style="justify-content:flex-end;margin:14px 0 0">
+<button type="button" class="btn secondary" id="pwCancel">Cancel</button>
+<button type="submit" class="btn primary">Unlock</button>
+</div>
+</form>
+</div>
+<div class="cmp-overlay hidden" id="cmpModal">
+<div class="cmp-body" id="cmpBody">
+<div class="cmp-head">
+<div>
+<div class="eyebrow">Two-month comparison</div>
+<h2 id="cmpTitle">Comparison</h2>
+<div class="subtitle" id="cmpSub"></div>
+</div>
+<div class="top-actions" data-html2canvas-ignore="true">
+<div class="metric-toggle" id="cmpModeTg" title="Show every chart as amounts, or as % of each month's total">
+<button type="button" data-m="amt" class="active">Amount</button>
+<button type="button" data-m="pct">%</button>
+</div>
+<button class="btn sm secondary" id="cmpPdf">Export PDF</button>
+<button class="btn sm secondary" id="cmpCsv" title="Download the sales rows behind both months as a CSV file">Export filtered data (CSV)</button>
+<button class="btn sm primary" id="cmpClose">✕ Close</button>
+</div>
+</div>
+<div class="filters" style="--cols:4">
+<div class="filter period-a"><label>Month A</label><select id="mA"></select></div>
+<div class="filter period-b"><label>Month B</label><select id="mB"></select></div>
+<div class="filter"><label>From (day)</label><input id="mFrom" type="number" min="1" max="31" step="1" placeholder="1"></div>
+<div class="filter"><label>To (day)</label><input id="mTo" type="number" min="1" max="31" step="1" placeholder="31"></div>
+</div>
+<div id="mSections"></div>
+</div>
+</div>
+<div class="cmp-overlay drill-overlay hidden" id="drillModal">
+<div class="cmp-body" id="drillBody">
+<div class="cmp-head">
+<div>
+<div class="eyebrow" id="drillEyebrow">Details</div>
+<h2 id="drillTitle"></h2>
+<div class="subtitle" id="drillSub"></div>
+</div>
+<div class="top-actions" data-html2canvas-ignore="true">
+<button class="btn sm secondary" id="drillXls">⭳ Export Excel</button>
+<button class="btn sm secondary" id="drillPdf">⭳ Export PDF</button>
+<button class="btn sm primary" id="drillClose">✕ Close</button>
+</div>
+</div>
+<div id="drillSections" style="display:flex;flex-direction:column;gap:16px"></div>
+</div>
+</div>
+<script id="embeddedRef" type="application/json">{"category":null,"allocation":null}</script>
+<script src="assets/js/config.js?v=20261129d"></script>
+<script src="assets/js/auth.js?v=20261129d"></script>
+<script src="assets/js/utils.js?v=20261129d"></script>
+<script src="assets/js/storage.js?v=20261129d"></script>
+<script src="assets/js/data.js?v=20261129d"></script>
+<script src="assets/js/account.js?v=20261129d"></script>
+<script src="assets/js/mappings.js?v=20261129d"></script>
+<script src="assets/js/build.js?v=20261129d"></script>
+<script src="assets/js/filters.js?v=20261129d"></script>
+<script src="assets/js/tables.js?v=20261129d"></script>
+<script src="assets/js/drill.js?v=20261129d"></script>
+<script src="assets/js/views.js?v=20261129d"></script>
+<script src="assets/js/navigation.js?v=20261129d"></script>
+<script src="assets/js/month-compare.js?v=20261129d"></script>
+<script src="assets/js/export.js?v=20261129d"></script>
+<script src="assets/js/main.js?v=20261129d"></script><script src="assets/js/frame-keys.js?v=20261129d"></script>
+<link rel="stylesheet" href="assets/css/frame.css?v=20261129d">
+<script src="assets/js/frame-controls.js?v=20261129d"></script>
+<script src="assets/js/sales-link.js?v=20261129d"></script>
+<link rel="stylesheet" href="assets/css/theme.css?v=20261129d">
+<script src="assets/js/theme-sync.js?v=20261129d"></script>
+</body></html>

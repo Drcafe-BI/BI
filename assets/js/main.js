@@ -1,1 +1,0 @@
-"use strict";applyLockedMode();if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",restoreFiles);else restoreFiles();

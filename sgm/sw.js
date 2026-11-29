@@ -21,15 +21,26 @@ self.addEventListener("push", function(event){
   }));
 });
 
+/* Tapping a notification opens the Sales dashboard (the site root, one level above SGM) with the SGM
+   page inside: an open dashboard window comes to the front and is told which SGM page to show; otherwise
+   the dashboard opens at <root>/#sgm-<page> (inside the installed "Sales BI" app when it is installed). */
+function sgmPageOf(url){
+  try { var h = new URL(url, self.registration.scope).hash.replace(/^#/, ""); return /^[a-z]+$/.test(h) ? h : "daily"; }
+  catch(e){ return "alerts"; }
+}
 self.addEventListener("notificationclick", function(event){
   event.notification.close();
-  var target = new URL((event.notification.data && event.notification.data.url) || "./#alerts", self.registration.scope).href;
+  var page = sgmPageOf((event.notification.data && event.notification.data.url) || "./#alerts");
+  var dash = new URL("../", self.registration.scope);
+  var target = dash.href + "#sgm-" + page;
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function(list){
       for(var i = 0; i < list.length; i++){
-        var c = list[i];
-        if(c.url.indexOf(self.registration.scope) === 0 && "focus" in c){
-          if("navigate" in c) c.navigate(target);
+        var c = list[i], u = new URL(c.url);
+        var isDashboard = c.frameType !== "nested" && u.origin === dash.origin &&
+                          (u.pathname === dash.pathname || u.pathname === dash.pathname + "index.html");
+        if(isDashboard && "focus" in c){
+          c.postMessage({ type: "viewx-open-sgm", view: page });
           return c.focus();
         }
       }

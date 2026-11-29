@@ -1,1 +1,1 @@
-(function(){window.__MM_ORIGIN=location.origin;try{var e=String(window.__MM_SRC||"").replace(/^\r?\n/,"").replace(/\r?\n$/,"");e=e.replace(/<@mm!--/g,"\x3c!--").replace(/<(\/?)@mm-(script)/gi,"<$1$2");window.__MM_URL=URL.createObjectURL(new Blob([e],{type:"text/html;charset=utf-8"}))}catch(e){console.error("Menu Mix could not be prepared",e);window.__MM_URL="about:blank"}})();
+!function(){window.__MM_ORIGIN=location.origin;window.__MM_URL=new URL((window.MENU_MIX_APP_URL||"menu-mix/")+"?v=20261129d",location.href).href}();

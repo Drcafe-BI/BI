@@ -1,0 +1,1 @@
+(function(){"use strict";var t="drcafe-debug";try{var c=/[?&]debug=([01])(?:&|$)/.exec(location.search);if(c)localStorage.setItem(t,c[1]);if(localStorage.getItem(t)==="1")return}catch(t){}var e=function(){};["log","info","debug"].forEach(function(t){try{console[t]=e}catch(t){}})})();

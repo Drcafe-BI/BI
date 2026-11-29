@@ -1,0 +1,1 @@
+!function(){try{var t=localStorage.getItem("sgm-theme")||"light",e="dark"===t||"system"===t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.setAttribute("data-theme",e?"dark":"light")}catch(t){document.documentElement.setAttribute("data-theme","light")}}();
